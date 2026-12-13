@@ -492,6 +492,83 @@ The initial signal analysis and experimental observations have been documented.
 
 The next implementation phase will focus on estimating the background noise spectrum from the noise-only recording and preparing the spectral subtraction algorithm.
 
+
+
+# 11. Stage 3 – Background Noise Spectrum Estimation
+
+## 11.1 Objective
+
+The objective of this stage is to estimate the frequency-domain characteristics of the background noise using the separately recorded noise-only reference signal.
+
+The estimated noise spectrum will be used in the subsequent spectral subtraction algorithm.
+
+## 11.2 Methodology
+
+The Short-Time Fourier Transform (STFT) was used to divide the noise reference into overlapping frames and analyze their frequency components.
+
+The following processing operations were performed:
+
+1. The initial 1.2 seconds of the noise recording were excluded to avoid the initial amplitude variation observed during time-domain analysis.
+2. The remaining 5.22 seconds were selected for noise estimation.
+3. The selected signal was divided into overlapping frames.
+4. A Hann window was applied to each frame.
+5. The FFT was calculated for each frame using STFT.
+6. The squared magnitudes of the resulting complex frequency coefficients were calculated.
+7. The power spectra were averaged across all frames to obtain the estimated average noise power spectrum.
+
+The estimated noise power at each frequency bin is calculated as:
+
+\[
+P_v[k]=\frac{1}{M}\sum_{m=0}^{M-1}|V_m[k]|^2
+\]
+
+Where:
+
+- \(P_v[k]\) is the estimated average noise power.
+- \(V_m[k]\) is the STFT coefficient of the \(m\)-th frame.
+- \(M\) is the total number of analyzed frames.
+
+## 11.3 STFT Parameters
+
+| Parameter | Value |
+|---|---:|
+| Sampling Frequency | 44,100 Hz |
+| Frame Length | 1024 samples |
+| Frame Duration | 23.22 ms |
+| Window Function | Hann |
+| Overlap | 768 samples |
+| Hop Length | 256 samples |
+| Overlap Percentage | 75% |
+| Selected Noise Duration | 5.22 seconds |
+| Number of Frames | 896 |
+| Frequency Resolution | Approximately 43.07 Hz |
+
+## 11.4 Experimental Results
+
+The estimated average noise power spectrum was successfully generated using Python and SciPy.
+
+The spectrum shows relatively high noise power in the lower frequency region, particularly below approximately 2 kHz.
+
+A noticeable spectral peak is also observed around 6 kHz. Additional frequency components are distributed across the remaining measured frequency range.
+
+A sharp reduction in spectral power is visible around 15.6 kHz, which is also present in the original recordings and may be associated with the recording or encoding bandwidth.
+
+## 11.5 Observations and Conclusion
+
+The estimated noise spectrum indicates that the background noise contains both broadband and frequency-concentrated components.
+
+The noise energy is not restricted to a single narrow frequency band. Therefore, a single notch filter is unlikely to provide sufficient noise reduction.
+
+The estimated average noise power spectrum provides the frequency-dependent noise information required for the proposed spectral subtraction algorithm.
+
+Before applying subtraction, recording gain compatibility and noise stability will also be evaluated to avoid excessive suppression of useful speech components.
+
+**Stage 3 Status:** STFT-based noise spectrum estimation successfully implemented and initial experimental results obtained.
+
+**Next Stage:** Implementation of spectral subtraction for background noise reduction.
+
+
+
 ---
 
 **Note:** This document records the initial experimental procedure, measurements, and observations. It is intended as working technical documentation and will be expanded with implementation details, mathematical derivations, processing results, performance evaluation, and final conclusions as the project progresses.

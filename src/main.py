@@ -9,6 +9,11 @@ from analysis import (
     plot_spectrogram
 )
 
+from noise_estimation import (
+    estimate_noise_spectrum,
+    plot_noise_spectrum
+)
+
 
 # Project directories
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -104,7 +109,6 @@ plot_spectrogram(
 print("\nAll signal analysis completed successfully!")
 
 
-
 # ==========================================
 # DISPLAY ALL FIGURES TOGETHER
 # ==========================================
@@ -112,5 +116,32 @@ print("\nAll signal analysis completed successfully!")
 import matplotlib.pyplot as plt
 
 print("\nDisplaying all analysis figures...")
+
+plt.show()
+
+
+
+
+# ==========================================
+# STEP 5: NOISE SPECTRUM ESTIMATION
+# ==========================================
+
+print("\nEstimating background noise spectrum...")
+
+noise_frequencies, noise_power = estimate_noise_spectrum(
+    noise,
+    fs_noise,
+    start_time=1.2
+)
+
+plot_noise_spectrum(
+    noise_frequencies,
+    noise_power
+)
+
+print("\nNoise spectrum estimation completed.")
+
+# Display all generated figures together
+import matplotlib.pyplot as plt
 
 plt.show()
