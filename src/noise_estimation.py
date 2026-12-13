@@ -43,8 +43,8 @@ def estimate_noise_spectrum(
         window="hann",
         nperseg=FRAME_LENGTH,
         noverlap=OVERLAP,
-        boundary=None,
-        padded=False
+        boundary="zeros",
+        padded=True
     )
 
     # Calculate average noise power spectrum
@@ -91,5 +91,120 @@ def plot_noise_spectrum(
 
     plt.savefig(
         PLOT_DIR / "estimated_noise_spectrum.png",
+        dpi=150
+    )
+
+
+
+def calibrate_noise_spectrum(
+    speech,
+    fs,
+    reference_noise_power,
+    start_time=5.5,
+    end_time=7.2
+):
+    """
+    Calibrate reference noise power using a quiet
+    portion of the noisy speech recording.
+    """
+
+    # Extract quiet portion
+    start = int(start_time * fs)
+    end = int(end_time * fs)
+
+    quiet_segment = speech[start:end]
+
+    if len(quiet_segment) < FRAME_LENGTH:
+        raise ValueError("Quiet segment is too short!")
+
+    # Calculate STFT using identical parameters
+    frequencies, times, Zxx = stft(
+        quiet_segment,
+        fs=fs,
+        window="hann",
+        nperseg=FRAME_LENGTH,
+        noverlap=OVERLAP,
+        boundary="zeros",
+        padded=True
+    )
+
+    # Average quiet-segment power spectrum
+    quiet_power = np.mean(
+        np.abs(Zxx) ** 2,
+        axis=1
+    )
+
+    # Select reliable frequency bins
+    threshold = np.max(reference_noise_power) * 1e-4
+
+    valid = (
+        (reference_noise_power > threshold) &
+        (frequencies >= 100) &
+        (frequencies <= 8000)
+    )
+
+    if not np.any(valid):
+        raise ValueError("No reliable frequency bins found!")
+
+    # Estimate scalar calibration factor
+    ratios = (
+        quiet_power[valid] /
+        reference_noise_power[valid]
+    )
+
+    beta = np.median(ratios)
+
+    # Calibrated noise power spectrum
+    calibrated_noise_power = beta * reference_noise_power
+
+    print("\n========== NOISE CALIBRATION ==========")
+    print(f"Quiet segment       : {start_time} - {end_time} seconds")
+    print(f"Calibration factor  : {beta:.6f}")
+    print(f"Valid frequency bins: {np.sum(valid)}")
+
+    return calibrated_noise_power, beta, quiet_power
+
+
+def plot_calibrated_noise(
+    frequencies,
+    reference_power,
+    calibrated_power,
+    quiet_power
+):
+    """Compare reference, calibrated and quiet noise spectra."""
+
+    plt.figure(figsize=(12, 5))
+
+    plt.plot(
+        frequencies,
+        10 * np.log10(reference_power + 1e-15),
+        label="Original Noise Reference"
+    )
+
+    plt.plot(
+        frequencies,
+        10 * np.log10(calibrated_power + 1e-15),
+        label="Calibrated Noise Estimate"
+    )
+
+    plt.plot(
+        frequencies,
+        10 * np.log10(quiet_power + 1e-15),
+        label="Quiet Speech Segment",
+        alpha=0.7
+    )
+
+    plt.xlabel("Frequency (Hz)")
+    plt.ylabel("Power (dB)")
+    plt.title("Noise Spectrum Calibration")
+
+    plt.xlim(0, 10000)
+    plt.grid(True)
+    plt.legend()
+
+    plt.tight_layout()
+
+    plt.savefig(
+        PLOT_DIR / "noise_calibration.png",
         dpi=150
     )

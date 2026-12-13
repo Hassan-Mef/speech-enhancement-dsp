@@ -568,6 +568,88 @@ Before applying subtraction, recording gain compatibility and noise stability wi
 **Next Stage:** Implementation of spectral subtraction for background noise reduction.
 
 
+# 12. Noise Reference Calibration
+
+## 12.1 Objective
+
+Since the noisy speech and noise reference recordings were acquired separately, their recording levels may differ.
+
+Therefore, a calibration procedure was implemented to adjust the estimated noise power spectrum before applying spectral subtraction.
+
+## 12.2 Calibration Methodology
+
+A relatively quiet portion of the noisy speech recording, between 5.5 and 7.2 seconds, was selected.
+
+The STFT was applied to this segment using the same processing parameters used during noise estimation.
+
+The average power spectrum of the selected segment was calculated and compared with the original noise reference spectrum.
+
+A scalar calibration factor was estimated using the median ratio of the corresponding power values across selected frequency bins.
+
+The calibration factor is calculated as:
+
+\[
+\beta =
+\operatorname{median}
+\left(
+\frac{P_{\text{quiet}}[k]}
+{P_{\text{reference}}[k]}
+\right)
+\]
+
+The calibrated noise spectrum is:
+
+\[
+    P_{\text{calibrated}}[k]
+    =
+    \beta P_{\text{reference}}[k]
+\]
+
+## 12.3 Experimental Results
+
+The following parameters were used:
+
+| Parameter | Value |
+|---|---:|
+| Quiet Segment Start | 5.5 seconds |
+| Quiet Segment End | 7.2 seconds |
+| Selected Frequency Range | 100–8000 Hz |
+| Valid Frequency Bins | 103 |
+| Calibration Factor | 0.732080 |
+
+The estimated calibration factor indicates that the reference noise power spectrum was scaled down by approximately 26.8%.
+
+The corresponding adjustment in decibels is approximately -1.35 dB.
+
+## 12.4 Spectral Comparison
+
+Three spectra were compared:
+
+1. Original noise reference spectrum.
+2. Calibrated noise estimate.
+3. Quiet speech segment spectrum.
+
+The calibrated noise spectrum follows the original reference spectrum while exhibiting a reduced power level.
+
+The calibrated spectrum and quiet speech segment show reasonably similar frequency distributions across much of the examined frequency range.
+
+Some differences remain visible in individual frequency regions. These may result from residual speech components, variations in background noise, or recording conditions.
+
+## 12.5 Conclusion
+
+The calibration procedure successfully produced an adjusted noise power spectrum using the quiet portion of the noisy speech recording.
+
+The resulting estimate provides a suitable initial noise model for experimenting with spectral subtraction.
+
+However, the calibration factor represents an approximate overall level adjustment and does not guarantee exact frequency-by-frequency noise matching.
+
+The effectiveness of this estimate will be assessed through the subsequent noise-reduction experiments.
+
+**Stage Status:** Initial noise calibration successfully implemented.
+
+**Next Stage:** Spectral Subtraction and Enhanced Speech Reconstruction.
+
+
 
 ---
 

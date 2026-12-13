@@ -11,7 +11,14 @@ from analysis import (
 
 from noise_estimation import (
     estimate_noise_spectrum,
-    plot_noise_spectrum
+    plot_noise_spectrum,
+    calibrate_noise_spectrum,
+    plot_calibrated_noise
+)
+
+from noise_reduction import (
+    spectral_subtraction,
+    save_enhanced_audio
 )
 
 
@@ -145,3 +152,64 @@ print("\nNoise spectrum estimation completed.")
 import matplotlib.pyplot as plt
 
 plt.show()
+
+
+# ==========================================
+# STEP 6: NOISE CALIBRATION
+# ==========================================
+
+print("\nCalibrating noise spectrum...")
+
+calibrated_noise_power, beta, quiet_power = calibrate_noise_spectrum(
+    speech,
+    fs_speech,
+    noise_power,
+    start_time=5.5,
+    end_time=7.2
+)
+
+plot_calibrated_noise(
+    noise_frequencies,
+    noise_power,
+    calibrated_noise_power,
+    quiet_power
+)
+
+print("\nNoise calibration completed.")
+
+
+
+
+# ==========================================
+# STEP 7: SPECTRAL SUBTRACTION
+# ==========================================
+
+print("\nStarting spectral subtraction...")
+
+enhanced_speech = spectral_subtraction(
+    speech,
+    fs_speech,
+    calibrated_noise_power,
+    alpha=1.0,
+    floor_ratio=0.02
+)
+
+
+# ==========================================
+# STEP 8: SAVE ENHANCED AUDIO
+# ==========================================
+
+print("\nSaving enhanced speech...")
+
+output_path = save_enhanced_audio(
+    enhanced_speech,
+    fs_speech
+)
+
+print("\nNoise reduction completed successfully!")
+
+# Display all generated figures together
+import matplotlib.pyplot as plt
+
+plt.show()
+
